@@ -15,9 +15,6 @@ Mindset Fuel gives inspirational and informational content only. It is not a med
 
 ## What it does
 
-Based on the product source, November 2026. Features that are built for the next release but may not be in the
-current App Store version yet are listed separately under "Coming in the next version".
-
 **Chat**
 
 - **Chat-first.** Describe a goal or a challenge. The reply arrives with a typing animation: a short insight, a matching quote and quick follow-up suggestions. The greeting adapts to the time of day.
@@ -38,15 +35,7 @@ current App Store version yet are listed separately under "Coming in the next ve
 - **Sign in with Apple, Google, email or phone** (a code by SMS).
 - **Profile.** Edit your profile, add a photo from the camera or gallery with cropping, and see how many chats and wallpapers you have and how many days you have been a member.
 - **Light and dark themes.**
-
-## Coming in the next version
-
-Built in the development version for the next release. These may not be in the current App Store version yet.
-
-- **Email verification and password reset** for email accounts.
-- **Free and Premium plans.** The free plan has a daily and a monthly wallpaper limit and a usage screen. Premium, a monthly or yearly auto-renewing subscription, removes the limits and unlocks every font and color. Restore purchases and manage subscription are in the app.
-- **Delete your account** from inside the app.
-- **A "Share usage analytics" switch** in Profile.
+- **Free and Premium plans.** Premium is a monthly or yearly auto-renewing in-app subscription that removes the free plan's wallpaper limits.
 
 ## Architecture
 
@@ -69,7 +58,6 @@ flowchart LR
             WORKER["AI job worker<br/>event-triggered: quota check,<br/>progress, retries, cancel"]
             NOTIFY["Job-status notifier"]
             HOOK["Subscription webhook"]
-            WIPE["Account-data deletion<br/>auth-event trigger"]
         end
     end
 
@@ -98,45 +86,29 @@ flowchart LR
     APP --> SUB
     SUB --> HOOK
     HOOK --> DB
-    AUTH -- "account deleted" --> WIPE
-    WIPE --> DB
-    WIPE --> FILES
 ```
 
-The diagram and the design rules below describe the development version, which includes pieces built for the next release
-(subscriptions and in-app account deletion).
-
-Design rules that run through the code:
-
-- **No keys in the app.** The app holds no AI keys and never calls an AI provider; every AI call is made by cloud functions, where the keys are kept as server secrets.
-- **The server decides, the app displays.** The daily and monthly limits are checked on the server, in the same database transaction that claims the job. The app only mirrors the counters for display, and the database rules make those records read-only to the app.
-- **Every chat request is authenticated.** The chat endpoint verifies the signed-in user's token on each call.
-- **Jobs, not long requests.** Wallpaper generation is a queued job (pending, in progress, completed, failed, cancelled or quota exceeded) that is claimed once, rate-limited and retried, so a slow generation never depends on the phone staying open.
-- **The image model never writes text.** Images are generated without text and the quote is typeset on the device, so the spelling is always right and the style is editable.
-- **Rules in the database.** Usage and subscription records cannot be written by the app at all, and anything the database rules do not allow is denied by default.
+Design rule that runs through the code: the app holds no AI keys and never calls an AI provider directly; every AI call goes through the cloud functions, and wallpapers are queued background jobs, so a slow generation never depends on the phone staying open.
 
 ## Tech stack
 
-| Layer | Technology | Version |
-|---|---|---|
-| Mobile | Flutter (pinned in CI and `.fvmrc`) | 3.29.2 |
-| Mobile | Dart SDK | ^3.5.4 |
-| Mobile | FlutterFire: core, auth, Firestore, storage, messaging, analytics, Crashlytics | core 3.6 |
-| Mobile | google_sign_in, sign_in_with_apple | 6.2 / 6.1 |
-| Mobile | purchases_flutter (RevenueCat, in-app subscriptions) | 8.11 |
-| Mobile | async_wallpaper, gal, share_plus | 2.1 / 2.3 / 10.1 |
-| Mobile | image_picker, image_cropper | 1.2 / 11.0 |
-| Mobile | google_fonts | 6.2 |
-| Mobile | flutter_local_notifications | 18.0 |
-| Mobile | in_app_review | 2.0 |
-| Mobile | country_code_picker, phone_numbers_parser | 3.0 / 8.3 |
-| Backend | Cloud Functions for Firebase, Python (HTTPS endpoint, job worker), in a container | Python 3.13 |
-| Backend | Cloud Functions for Firebase, Node.js (job notifications, subscription webhook, account-data deletion) | firebase-functions 4.5, Node 18 to 23 |
-| Backend | Cloud Firestore with security rules; Cloud Storage; Cloud Messaging | - |
-| Search | sentence-transformers (all-MiniLM-L6-v2) and FAISS (CPU) | 2.2+ / 1.7+ |
-| AI | Anthropic Claude (text); Replicate-hosted image models (FLUX), selectable by configuration | - |
-| Tests | flutter_test, integration_test (app); unittest (Python); node:test (Node) | - |
-| Builds | GitHub Actions; fastlane to TestFlight; Firebase CLI deploys | - |
+| Layer | Technology |
+|---|---|
+| Mobile | Flutter and Dart |
+| Mobile | FlutterFire: core, auth, Firestore, storage, messaging, analytics, Crashlytics |
+| Mobile | google_sign_in, sign_in_with_apple |
+| Mobile | purchases_flutter (RevenueCat, in-app subscriptions) |
+| Mobile | async_wallpaper, gal, share_plus |
+| Mobile | image_picker, image_cropper |
+| Mobile | google_fonts, flutter_local_notifications, in_app_review |
+| Mobile | country_code_picker, phone_numbers_parser |
+| Backend | Cloud Functions for Firebase, Python (HTTPS endpoint, job worker), in a container |
+| Backend | Cloud Functions for Firebase, Node.js (job notifications, subscription webhook) |
+| Backend | Cloud Firestore with security rules; Cloud Storage; Cloud Messaging |
+| Search | sentence-transformers (all-MiniLM-L6-v2) and FAISS (CPU) |
+| AI | Anthropic Claude (text); Replicate-hosted image models (FLUX), selectable by configuration |
+| Tests | flutter_test, integration_test (app); unittest (Python); node:test (Node) |
+| Builds | GitHub Actions; fastlane to TestFlight; Firebase CLI deploys |
 
 ## How we build
 
@@ -149,8 +121,6 @@ Mindset Fuel is built by Solidev Electrosoft with an AI-assisted team. Each team
 - **Naina**, AI growth lead
 
 A person, Davinder, approves and merges every change. Nothing reaches production without that approval.
-
-Every pull request to the app repository runs static analysis and the test suite in GitHub Actions.
 
 Team activity: https://github.com/erdavinder2307/ai-team-stats
 
