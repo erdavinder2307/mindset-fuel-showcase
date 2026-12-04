@@ -1,4 +1,15 @@
+<p align="center">
+  <img src="docs/media/banner.jpg" alt="Mindset Fuel: turn what you are facing into a quote, an AI insight and a phone wallpaper" width="100%">
+</p>
+
 # Mindset Fuel
+
+<p>
+  <a href="https://apps.apple.com/app/id6757799330"><img alt="Download on the App Store" src="https://img.shields.io/badge/App_Store-Download-0D96F6?logo=apple&logoColor=white"></a>
+  <img alt="iPhone and iPad" src="https://img.shields.io/badge/iPhone_%2B_iPad-000000?logo=apple&logoColor=white">
+  <img alt="Flutter" src="https://img.shields.io/badge/Flutter-02569B?logo=flutter&logoColor=white">
+  <img alt="Firebase" src="https://img.shields.io/badge/Firebase-DD2C00?logo=firebase&logoColor=white">
+</p>
 
 A chat app that turns what you are facing into a fitting quote, a short AI insight and a personalized wallpaper for your phone.
 
@@ -12,6 +23,14 @@ Made by Solidev Electrosoft, a small product studio in India: https://solidevele
 - App Store (iPhone and iPad): https://apps.apple.com/app/id6757799330
 
 Mindset Fuel gives inspirational and informational content only. It is not a medical or therapeutic app.
+
+## Screenshots
+
+Screenshots from the App Store listing.
+
+<p align="center">
+  <img src="docs/media/screenshots.jpg" alt="App screenshots" width="100%">
+</p>
 
 ## What it does
 
